@@ -59,10 +59,10 @@ class Reservation(db.Model):
         return {
             'id': self.id,
             'user_id': self.user_id,
-            'user_name': self.user.name if self.user else None,
+            'user_name': self.user.name if self.user and hasattr(self.user, 'name') else None,
             'device_id': self.device_id,
-            'device_name': self.device.name if self.device else None,
-            'date': self.date.strftime('%Y-%m-%d'),
+            'device_name': self.device.name if self.device and hasattr(self.device, 'name') else None,
+            'date': self.date.strftime('%Y-%m-%d') if self.date else None,
             'time_slot': self.time_slot,
             'status': self.status,
             'purpose': self.purpose

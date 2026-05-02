@@ -78,9 +78,26 @@ const getReservations = async () => {
   loading.value = true
   try {
     const res = await request.get('/reservations')
-    reservations.value = res.sort((a, b) => new Date(b.date) - new Date(a.date))
+    if (Array.isArray(res)) {
+      reservations.value = res.map(item => ({
+        id: item.id || null,
+        user_name: item.user_name || '未知用户',
+        device_name: item.device_name || '未知设备',
+        date: item.date || '',
+        time_slot: item.time_slot || '',
+        purpose: item.purpose || '',
+        status: item.status || 'unknown'
+      })).sort((a, b) => {
+        const dateA = a.date ? new Date(a.date) : new Date(0)
+        const dateB = b.date ? new Date(b.date) : new Date(0)
+        return dateB - dateA
+      })
+    } else {
+      reservations.value = []
+    }
   } catch (error) {
     console.error('获取预约列表失败:', error)
+    reservations.value = []
   } finally {
     loading.value = false
   }

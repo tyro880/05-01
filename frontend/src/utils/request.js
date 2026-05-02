@@ -46,6 +46,7 @@ request.interceptors.response.use(
       
       switch (status) {
         case 401:
+        case 422:
           if (isAuthRequest) {
             ElMessage.error(data?.message || '认证失败')
           } else if (hasToken && !isHandlingAuthError) {
