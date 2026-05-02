@@ -15,7 +15,7 @@
     <el-card>
       <el-table :data="reservations" stripe v-loading="loading">
         <el-table-column prop="device_name" label="设备名称" width="180" />
-        <el-table-column prop="date" label="预约日期" width="140" />
+        <el-table-column prop="reservation_date" label="预约日期" width="140" />
         <el-table-column prop="time_slot" label="时段" width="140" />
         <el-table-column prop="purpose" label="用途" show-overflow-tooltip />
         <el-table-column prop="status" label="状态" width="100">
@@ -81,13 +81,13 @@ const getReservations = async () => {
         id: item.id || null,
         user_name: item.user_name || '未知用户',
         device_name: item.device_name || '未知设备',
-        date: item.date || '',
+        reservation_date: item.reservation_date || item.date || '',
         time_slot: item.time_slot || '',
         purpose: item.purpose || '',
         status: item.status || 'unknown'
       })).sort((a, b) => {
-        const dateA = a.date ? new Date(a.date) : new Date(0)
-        const dateB = b.date ? new Date(b.date) : new Date(0)
+        const dateA = a.reservation_date ? new Date(a.reservation_date) : new Date(0)
+        const dateB = b.reservation_date ? new Date(b.reservation_date) : new Date(0)
         return dateB - dateA
       })
     } else {
@@ -103,7 +103,7 @@ const getReservations = async () => {
 
 const handleCancel = (row) => {
   ElMessageBox.confirm(
-    `确定要取消 ${row.device_name} 在 ${row.date} ${row.time_slot} 的预约吗？`,
+    `确定要取消 ${row.device_name} 在 ${row.reservation_date} ${row.time_slot} 的预约吗？`,
     '提示',
     {
       confirmButtonText: '确定',

@@ -143,9 +143,20 @@ const disabledDate = (time) => {
 const getDevices = async () => {
   try {
     const res = await request.get('/devices')
-    devices.value = res
+    if (Array.isArray(res)) {
+      devices.value = res.map(item => ({
+        id: item.id || null,
+        name: item.name || '未知设备',
+        model: item.model || '',
+        location: item.location || '',
+        status: item.status || 'unavailable'
+      }))
+    } else {
+      devices.value = []
+    }
   } catch (error) {
     console.error('获取设备列表失败:', error)
+    devices.value = []
   }
 }
 
