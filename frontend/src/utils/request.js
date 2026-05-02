@@ -28,9 +28,20 @@ request.interceptors.request.use(
 
 const getErrorMessage = (data) => {
   if (!data) return '请求失败'
-  if (data.message) return data.message
-  if (data.msg) return data.msg
+  if (data.message) {
+    return typeof data.message === 'string' ? data.message : String(data.message)
+  }
+  if (data.msg) {
+    return typeof data.msg === 'string' ? data.msg : String(data.msg)
+  }
   if (typeof data === 'string') return data
+  if (typeof data === 'object') {
+    try {
+      return JSON.stringify(data)
+    } catch {
+      return '请求失败'
+    }
+  }
   return '请求失败'
 }
 

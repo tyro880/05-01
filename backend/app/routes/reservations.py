@@ -1,6 +1,7 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from datetime import datetime
+from sqlalchemy.orm import joinedload
 from app import db
 from app.models import Reservation, User, Device
 
@@ -19,10 +20,12 @@ def get_reservations():
     if not user:
         return jsonify({'message': '用户不存在'}), 404
     
+    query = Reservation.query.options(joinedload(Reservation.user), joinedload(Reservation.device))
+    
     if user.role == 'admin':
-        reservations = Reservation.query.all()
+        reservations = query.all()
     else:
-        reservations = Reservation.query.filter_by(user_id=user_id).all()
+        reservations = query.filter_by(user_id=user_id).all()
     
     return jsonify([r.to_dict() for r in reservations]), 200
 

@@ -56,13 +56,34 @@ class Reservation(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     def to_dict(self):
+        user_name = None
+        try:
+            if self.user:
+                user_name = self.user.name
+        except Exception:
+            pass
+        
+        device_name = None
+        try:
+            if self.device:
+                device_name = self.device.name
+        except Exception:
+            pass
+        
+        date_str = None
+        try:
+            if self.date:
+                date_str = self.date.strftime('%Y-%m-%d')
+        except Exception:
+            pass
+        
         return {
             'id': self.id,
             'user_id': self.user_id,
-            'user_name': self.user.name if self.user else None,
+            'user_name': user_name,
             'device_id': self.device_id,
-            'device_name': self.device.name if self.device else None,
-            'date': self.date.strftime('%Y-%m-%d'),
+            'device_name': device_name,
+            'date': date_str,
             'time_slot': self.time_slot,
             'status': self.status,
             'purpose': self.purpose
