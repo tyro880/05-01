@@ -1,0 +1,134 @@
+<template>
+  <div class="reservations-page">
+    <el-card class="page-header-card">
+      <template #header>
+        <div class="card-header">
+          <span>我的预约</span>
+          <el-button type="primary" @click="getReservations">
+            <el-icon><Refresh /></el-icon>
+            刷新
+          </el-button>
+        </div>
+      </template>
+    </el-card>
+
+    <el-card>
+      <el-table :data="reservations" stripe v-loading="loading">
+        <el-table-column prop="device_name" label="设备名称" width="180" />
+        <el-table-column prop="date" label="预约日期" width="140" />
+        <el-table-column prop="time_slot" label="时段" width="140" />
+        <el-table-column prop="purpose" label="用途" show-overflow-tooltip />
+        <el-table-column prop="status" label="状态" width="100">
+          <template #default="scope">
+            <el-tag :type="getStatusType(scope.row.status)">
+              {{ getStatusText(scope.row.status) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="120" fixed="right">
+          <template #default="scope">
+            <el-button
+              v-if="scope.row.status !== 'cancelled'"
+              type="danger"
+              link
+              size="small"
+              @click="handleCancel(scope.row)"
+            >
+              取消预约
+            </el-button>
+            <span v-else class="text-gray">已取消</span>
+          </template>
+        </el-table-column>
+      </el-table>
+      
+      <el-empty v-if="!loading && reservations.length === 0" description="暂无预约记录" />
+    </el-card>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import request from '@/utils/request'
+
+const reservations = ref([])
+const loading = ref(false)
+
+const getStatusType = (status) => {
+  const types = {
+    pending: 'warning',
+    approved: 'success',
+    cancelled: 'info'
+  }
+  return types[status] || 'info'
+}
+
+const getStatusText = (status) => {
+  const texts = {
+    pending: '待审批',
+    approved: '已通过',
+    cancelled: '已取消'
+  }
+  return texts[status] || status
+}
+
+const getReservations = async () => {
+  loading.value = true
+  try {
+    const res = await request.get('/reservations')
+    reservations.value = res.sort((a, b) => new Date(b.date) - new Date(a.date))
+  } catch (error) {
+    console.error('获取预约列表失败:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+const handleCancel = (row) => {
+  ElMessageBox.confirm(
+    `确定要取消 ${row.device_name} 在 ${row.date} ${row.time_slot} 的预约吗？`,
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }
+  )
+    .then(async () => {
+      try {
+        await request.post(`/reservations/${row.id}/cancel`)
+        ElMessage.success('取消成功')
+        getReservations()
+      } catch (error) {
+        console.error('取消预约失败:', error)
+      }
+    })
+    .catch(() => {})
+}
+
+onMounted(() => {
+  getReservations()
+})
+</script>
+
+<style scoped>
+.reservations-page {
+  padding-bottom: 20px;
+}
+
+.page-header-card {
+  margin-bottom: 20px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.text-gray {
+  color: #909399;
+}
+</style>
