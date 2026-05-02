@@ -26,6 +26,14 @@ request.interceptors.request.use(
   }
 )
 
+const getErrorMessage = (data) => {
+  if (!data) return '请求失败'
+  if (data.message) return data.message
+  if (data.msg) return data.msg
+  if (typeof data === 'string') return data
+  return '请求失败'
+}
+
 request.interceptors.response.use(
   response => {
     return response.data
@@ -47,7 +55,7 @@ request.interceptors.response.use(
       switch (status) {
         case 401:
           if (isAuthRequest) {
-            ElMessage.error(data?.message || '认证失败')
+            ElMessage.error(getErrorMessage(data) || '认证失败')
           } else if (hasToken && !isHandlingAuthError) {
             isHandlingAuthError = true
             ElMessage.error('登录已过期，请重新登录')
@@ -69,7 +77,7 @@ request.interceptors.response.use(
           break
           
         case 403:
-          ElMessage.error(data?.message || '权限不足')
+          ElMessage.error(getErrorMessage(data) || '权限不足')
           break
           
         case 404:
@@ -81,7 +89,7 @@ request.interceptors.response.use(
           break
           
         default:
-          ElMessage.error(data?.message || '请求失败')
+          ElMessage.error(getErrorMessage(data) || '请求失败')
       }
     } else {
       ElMessage.error('网络错误，请检查网络连接')
