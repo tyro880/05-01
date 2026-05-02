@@ -7,6 +7,17 @@ app = create_app()
 def make_shell_context():
     return {'db': db, 'User': User, 'Device': Device, 'Reservation': Reservation}
 
+@app.route('/api/health', methods=['GET'])
+def health_check():
+    from flask import jsonify
+    return jsonify({'status': 'ok', 'message': 'Server is running'})
+
+def safe_print(msg):
+    try:
+        print(msg)
+    except:
+        pass
+
 def init_db():
     with app.app_context():
         db.create_all()
@@ -29,11 +40,11 @@ def init_db():
                 db.session.add(device)
             
             db.session.commit()
-            print('数据库初始化完成！')
-            print('管理员账号: admin / admin123')
+            safe_print('Database initialized. Admin: admin / admin123')
         else:
-            print('数据库已存在，跳过初始化')
+            safe_print('Database exists, skipping initialization')
 
 if __name__ == '__main__':
     init_db()
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    safe_print('Starting Flask server on http://127.0.0.1:5000')
+    app.run(debug=False, use_reloader=False, host='127.0.0.1', port=5000, threaded=True)
