@@ -14,6 +14,11 @@ def is_admin(user_id):
 @jwt_required()
 def get_reservations():
     user_id = get_jwt_identity()
+    try:
+        user_id = int(user_id)
+    except (ValueError, TypeError):
+        return jsonify({'message': '无效的用户身份'}), 401
+    
     user = User.query.get(user_id)
     
     if not user:
@@ -30,6 +35,11 @@ def get_reservations():
 @jwt_required()
 def get_reservation(reservation_id):
     user_id = get_jwt_identity()
+    try:
+        user_id = int(user_id)
+    except (ValueError, TypeError):
+        return jsonify({'message': '无效的用户身份'}), 401
+    
     user = User.query.get(user_id)
     
     if not user:
@@ -48,6 +58,11 @@ def get_reservation(reservation_id):
 @jwt_required()
 def create_reservation():
     user_id = get_jwt_identity()
+    try:
+        user_id = int(user_id)
+    except (ValueError, TypeError):
+        return jsonify({'message': '无效的用户身份'}), 401
+    
     data = request.get_json()
     
     if not data or not data.get('device_id') or not data.get('date') or not data.get('time_slot'):
@@ -95,6 +110,11 @@ def create_reservation():
 @jwt_required()
 def cancel_reservation(reservation_id):
     user_id = get_jwt_identity()
+    try:
+        user_id = int(user_id)
+    except (ValueError, TypeError):
+        return jsonify({'message': '无效的用户身份'}), 401
+    
     user = User.query.get(user_id)
     
     if not user:

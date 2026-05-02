@@ -65,6 +65,11 @@ def login():
 @jwt_required()
 def profile():
     user_id = get_jwt_identity()
+    try:
+        user_id = int(user_id)
+    except (ValueError, TypeError):
+        return jsonify({'message': '无效的用户身份'}), 401
+    
     user = User.query.get(user_id)
     
     if not user:

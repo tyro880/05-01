@@ -6,6 +6,10 @@ from app.models import Device, User
 devices_bp = Blueprint('devices', __name__)
 
 def is_admin(user_id):
+    try:
+        user_id = int(user_id)
+    except (ValueError, TypeError):
+        return False
     user = User.query.get(user_id)
     return user and user.role == 'admin'
 

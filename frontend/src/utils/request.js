@@ -51,7 +51,8 @@ request.interceptors.response.use(
             ElMessage.error(data?.message || '认证失败')
           } else if (hasToken && !isHandlingAuthError) {
             isHandlingAuthError = true
-            ElMessage.error('登录已过期，请重新登录')
+            const errorMsg = data?.message || '登录已过期，请重新登录'
+            ElMessage.error(errorMsg)
             removeToken()
             localStorage.removeItem('userRole')
             localStorage.removeItem('userInfo')
