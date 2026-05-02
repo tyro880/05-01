@@ -1,11 +1,18 @@
 const TokenKey = 'lab_token'
 
 export function getToken() {
-  return localStorage.getItem(TokenKey)
+  const token = localStorage.getItem(TokenKey)
+  if (!token || token === 'null' || token === 'undefined' || token.trim() === '') {
+    return null
+  }
+  return token
 }
 
 export function setToken(token) {
-  return localStorage.setItem(TokenKey, token)
+  if (token && token !== 'null' && token !== 'undefined' && token.trim() !== '') {
+    return localStorage.setItem(TokenKey, token)
+  }
+  return null
 }
 
 export function removeToken() {

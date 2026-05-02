@@ -15,7 +15,7 @@ const request = axios.create({
 request.interceptors.request.use(
   config => {
     const token = getToken()
-    if (token) {
+    if (token && token.trim()) {
       config.headers['Authorization'] = `Bearer ${token}`
     }
     return config
@@ -46,7 +46,6 @@ request.interceptors.response.use(
       
       switch (status) {
         case 401:
-        case 422:
           if (isAuthRequest) {
             ElMessage.error(data?.message || '认证失败')
           } else if (hasToken && !isHandlingAuthError) {
@@ -68,6 +67,10 @@ request.interceptors.response.use(
             localStorage.removeItem('userInfo')
             router.push('/login')
           }
+          break
+        
+        case 422:
+          ElMessage.error(data?.message || '请求参数错误')
           break
           
         case 403:
