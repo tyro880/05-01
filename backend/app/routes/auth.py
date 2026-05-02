@@ -51,7 +51,7 @@ def login():
     user = User.query.filter_by(username=data['username']).first()
     
     if not user or not user.check_password(data['password']):
-        return jsonify({'message': '用户名或密码错误'}), 401
+        return jsonify({'message': '用户名或密码错误'}), 400
     
     access_token = create_access_token(identity=user.id)
     
